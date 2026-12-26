@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f4a5e">
+<title>Slow Morning</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --deep:#1f3a4b; --deep2:#2b4b5e; --ondeep:#eaf2f4; --softdeep:#b9ced6;
+  --page:#e9f0f1; --field:#f8fbfb; --ink:#1d3441; --soft:#4a6270; --line:#c3d2d6;
+  --sun:#f3c3a2; --sky1:#4d6b80; --sky2:#cfe0e3;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,p{margin:0}
+
+/* Morning */
+#morning{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--deep);color:var(--ondeep)}
+.sky{position:relative;flex:1 1 44%;min-height:190px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.sun{position:absolute;left:50%;bottom:0;width:132px;height:132px;margin-left:-66px;transform:translateY(calc(100% - var(--rise,0) * 1.9 * 100%));transition:transform 1.2s linear}
+.sun i{position:absolute;inset:0;border-radius:50%;background:var(--sun)}
+.sun .halo{opacity:.34;transform:scale(1.15);transition:transform var(--breath,1s) ease-in-out,opacity var(--breath,1s) ease-in-out}
+.sun .halo.in{transform:scale(1.95);opacity:.5}
+.water{flex:1 1 56%;display:flex;flex-direction:column;overflow-y:auto;padding:26px 26px calc(18px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+.water h1{font-size:33px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.water .sub{color:var(--softdeep);margin-top:6px}
+.act{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+.cue{font-size:25px;font-weight:500}
+.note{font-size:22px;line-height:1.45;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.from{color:var(--softdeep);margin-top:10px}
+.todo{list-style:none;margin:0;padding:0}
+.todo label{display:flex;gap:14px;align-items:center;min-height:48px;font-size:20px;cursor:pointer}
+.todo input{appearance:none;-webkit-appearance:none;flex:none;width:27px;height:27px;margin:0;border:2px solid var(--softdeep);border-radius:50%}
+.todo input:checked{background:var(--sun);border-color:var(--sun)}
+.todo input:checked+span{color:var(--softdeep)}
+.switch{display:flex;gap:4px;background:var(--deep2);border-radius:16px;padding:4px}
+.switch button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ondeep)}
+.switch button[aria-pressed=true]{background:var(--ondeep);color:var(--deep);font-weight:600}
+.quiet{border:0;background:none;color:var(--softdeep);min-height:44px;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+
+/* Everything else */
+.sheet{max-width:560px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom))}
+.sheet h1{font-size:34px;line-height:1.15;font-weight:650;letter-spacing:-.015em}
+.sheet h2{font-size:21px;font-weight:650;margin:38px 0 12px}
+.lead{color:var(--soft);margin-top:8px}
+.nav{display:flex;gap:22px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.nav button{border:0;background:none;padding:0 0 10px;min-height:44px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.nav button[aria-current=page]{color:var(--ink);font-weight:600;border-color:var(--deep)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row>span small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.row input[type=text],.row select,.row input[type=number]{border:0;background:var(--field);border-radius:10px;padding:9px 12px;min-height:44px;text-align:right}
+.row input[type=text]{width:52%}
+.row input[type=number]{width:84px}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--deep);flex:none}
+textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:12px 14px;min-height:112px;resize:vertical}
+.lab{display:block;margin:18px 0 6px}
+.lab small{display:block;color:var(--soft);font-size:14px}
+.pals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pals button{border:0;background:none;padding:0;font-size:15px}
+.pals .sw{display:block;position:relative;height:92px;border-radius:14px;overflow:hidden;margin-bottom:6px}
+.pals .sw b{position:absolute;left:50%;top:32px;width:30px;height:30px;margin-left:-15px;border-radius:50%}
+.pals .sw u{position:absolute;left:0;right:0;bottom:0;height:44px}
+.pals [aria-pressed=true]{font-weight:650}
+.pals [aria-pressed=true] .sw{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--deep)}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--deep);color:var(--ondeep);font-weight:600;margin-top:18px;padding:10px 16px}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.msg{min-height:26px;margin-top:10px;color:var(--soft)}
+.warn{background:var(--sun);color:#352317;border-radius:12px;padding:14px 16px;margin-top:20px}
+.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 42px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--ondeep);font-size:15px;font-weight:600;line-height:28px;text-align:center}
+.steps li.in{margin-left:22px}
+.steps li.in2{margin-left:44px}
+.steps small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:3px}
+.copy{display:inline-block;border:0;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);padding:8px 12px;margin-top:8px;min-height:44px;text-align:left;overflow-wrap:anywhere;max-width:100%}
+@media (min-width:760px){.sun{width:180px;height:180px;margin-left:-90px}}
+@media (max-height:620px){.water{padding-top:18px}.water h1{font-size:27px}.act{padding:12px 0}}
+@media (prefers-reduced-motion:reduce){.sun,.sun .halo{transition:none}.sun .halo.in{transform:scale(1.15)}}
+</style>
+</head>
+<body>
+
+<main id="morning" hidden>
+  <div class="sky" id="sky" aria-hidden="true"><div class="sun"><i class="halo" id="halo"></i><i></i></div></div>
+  <div class="water">
+    <h1 id="mTitle"></h1>
+    <p class="sub" id="mSub"></p>
+    <div class="act" id="act"></div>
+    <div class="switch" id="switch"></div>
+    <button class="quiet" id="mSettings" hidden>Open settings</button>
+  </div>
+</main>
+
+<main id="main" class="sheet" hidden>
+  <h1>Slow Morning</h1>
+  <p class="lead" id="lead"></p>
+  <p class="warn" id="standalone" hidden>You opened this from an icon that keeps its own separate settings. Make your changes in Safari instead, because that's where your morning page opens.</p>
+  <nav class="nav" aria-label="Sections">
+    <button data-tab="settings">Settings</button>
+    <button data-tab="setup">iPhone setup</button>
+    <button data-tab="send">Send a note</button>
+  </nav>
+
+  <section id="settings">
+    <h2>Your morning</h2>
+    <label class="row"><span>Your name</span><input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Optional"></label>
+    <label class="row"><span>New day starts at<small>The first blocked app you open after this starts the timer</small></span><select id="hour"></select></label>
+    <label class="row"><span>Minutes to wait</span><input type="number" id="minutes" min="1" max="120" inputmode="numeric"></label>
+    <p class="msg" id="timeMsg" role="status"></p>
+
+    <h2>Colors</h2>
+    <div class="pals" id="pals"></div>
+
+    <h2>While you wait</h2>
+    <label class="row"><span>Breathing</span><input type="checkbox" id="useBreathe"></label>
+    <div id="breathOpts">
+      <label class="row"><span>Breathe in, seconds</span><input type="number" id="bIn" min="2" max="12" inputmode="numeric"></label>
+      <label class="row"><span>Hold, seconds</span><input type="number" id="bHold" min="0" max="12" inputmode="numeric"></label>
+      <label class="row"><span>Breathe out, seconds</span><input type="number" id="bOut" min="2" max="16" inputmode="numeric"></label>
+    </div>
+    <label class="row"><span>Small things to do</span><input type="checkbox" id="useList"></label>
+    <div id="listOpts"><label class="lab" for="list">Your list<small>One per line, up to 6</small></label><textarea id="list"></textarea></div>
+    <label class="row"><span>A note</span><input type="checkbox" id="useNote"></label>
+    <div id="noteOpts"><label class="lab" for="line">When no one has sent you a note, show</label><textarea id="line" maxlength="280"></textarea></div>
+
+    <button class="btn" id="preview">Preview a morning</button>
+    <button class="btn alt" id="shareCfg">Send these settings to another phone</button>
+    <p class="msg" id="cfgMsg" role="status">Changes save as you make them.</p>
+  </section>
+
+  <section id="setup" hidden>
+    <p class="warn" id="localWarn" hidden>This copy isn't online yet. Put the site online first, then open this page on your iPhone so the link below is right.</p>
+    <h2>Build the shortcut</h2>
+    <p>Open the Shortcuts app, tap + and name the new shortcut Slow Morning. Search for each action by its bold name and add them in this order.</p>
+    <ol class="steps" id="steps"></ol>
+    <h2>Make it run by itself</h2>
+    <ol class="steps">
+      <li>In Shortcuts, open <b>Automation</b>, tap + and choose <b>App</b>.</li>
+      <li>Choose the apps to block and keep only <b>Is Opened</b> on.<small>Leave Safari and Shortcuts out, or your morning page can't open properly.</small></li>
+      <li>Choose <b>Run Immediately</b>, and turn off <b>Notify When Run</b> if you see it.</li>
+      <li>Tap Next and choose your <b>Slow Morning</b> shortcut.</li>
+    </ol>
+    <h2>Test it</h2>
+    <ol class="steps">
+      <li>Open one of your blocked apps. This page should appear with the timer running.<small>If your iPhone asks for permission, choose Always Allow.</small></li>
+      <li>Open the app again. You should come straight back here.</li>
+      <li>Wait until the time is up and open it once more. It should stay open.<small>To test again, delete slow-morning.txt from the Shortcuts folder in the Files app.</small></li>
+    </ol>
+  </section>
+
+  <section id="send" hidden>
+    <h2>Leave a note for their morning</h2>
+    <p>Send it as a message. When they tap the link, it stays sealed until their next morning.</p>
+    <label class="lab" for="noteText">Your note</label>
+    <textarea id="noteText" maxlength="280"></textarea>
+    <button class="btn" id="shareNote">Send note</button>
+    <p class="msg" id="noteMsg" role="status"></p>
+  </section>
+</main>
+
+<main id="ask" class="sheet" hidden>
+  <h1 id="askTitle"></h1><p class="lead" id="askText"></p>
+  <button class="btn" id="askYes"></button><button class="btn alt" id="askNo"></button>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Low-saturation cool bases; each sun is the soft warm complement of its sky.
+const PALETTES = {
+  coast: {label:"Coast", deep:"#1f3a4b",deep2:"#2b4b5e",ondeep:"#eaf2f4",softdeep:"#b9ced6",page:"#e9f0f1",field:"#f8fbfb",ink:"#1d3441",soft:"#4a6270",line:"#c3d2d6",sun:"#f3c3a2",sky:[["#3b586d","#7f97a4"],["#7c9fb0","#dccfc6"],["#b4d3da","#f0e6dc"]]},
+  meadow:{label:"Meadow",deep:"#28423a",deep2:"#355348",ondeep:"#edf4ee",softdeep:"#bdd2c5",page:"#ebf1eb",field:"#f9fbf8",ink:"#22382f",soft:"#4d6559",line:"#c6d4c9",sun:"#f1c4b4",sky:[["#46645a","#8ba396"],["#88a998","#ddd3c6"],["#bcd6c6","#f0eadf"]]},
+  dusk:  {label:"Dusk",  deep:"#363653",deep2:"#454566",ondeep:"#f0eff7",softdeep:"#cac8de",page:"#efeef5",field:"#fbfafd",ink:"#302f49",soft:"#5c5a76",line:"#d0cede",sun:"#f2dca6",sky:[["#55557a","#9593b0"],["#9896ba","#dfd1d2"],["#c9c7e0","#f3e9df"]]},
+  rain:  {label:"Rain",  deep:"#303c44",deep2:"#3f4d56",ondeep:"#eef2f3",softdeep:"#c3ced3",page:"#ecefef",field:"#fafbfb",ink:"#29353c",soft:"#56646c",line:"#cbd3d6",sun:"#ecccb4",sky:[["#52636d","#909da3"],["#93a4ac","#d3d0cb"],["#c3d0d4","#ebe7e1"]]}
+};
+const DEFAULTS = {name:"",hour:5,minutes:15,palette:"coast",useBreathe:true,bIn:4,bHold:0,bOut:6,useList:true,list:["Drink a glass of water","Open the curtains","Stretch for a minute"],useNote:true,line:"Nothing needs you yet."};
+
+const store = {
+  get(k,d){try{const v=localStorage.getItem("sm."+k);return v?JSON.parse(v):d}catch{return d}},
+  set(k,v){try{localStorage.setItem("sm."+k,JSON.stringify(v));return true}catch{return false}}
+};
+const int=(v,lo,hi,d)=>{const n=Math.round(Number(v));return v!==""&&v!=null&&Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
+const str=(v,max,d)=>typeof v==="string"?v.slice(0,max):d;
+function clean(c){
+  c=c&&typeof c==="object"?c:{}; const D=DEFAULTS, yes=(v,d)=>typeof v==="boolean"?v:d;
+  return {name:str(c.name,30,D.name),hour:int(c.hour,1,11,D.hour),minutes:int(c.minutes,1,120,D.minutes),
+    palette:Object.hasOwn(PALETTES,c.palette)?c.palette:D.palette,
+    useBreathe:yes(c.useBreathe,true),bIn:int(c.bIn,2,12,D.bIn),bHold:int(c.bHold,0,12,D.bHold),bOut:int(c.bOut,2,16,D.bOut),
+    useList:yes(c.useList,true),list:(Array.isArray(c.list)?c.list:D.list).filter(x=>typeof x==="string"&&x.trim()).slice(0,6).map(x=>x.trim().slice(0,60)),
+    useNote:yes(c.useNote,true),line:str(c.line,280,D.line)};
+}
+let cfg=clean(store.get("cfg"));
+const save=()=>store.set("cfg",cfg);
+const encode=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+const base=location.href.split("#")[0];
+const hourName=h=>`${h}:00 am`;
+const mins=n=>n===1?"1 minute":`${n} minutes`;
+
+function paint(){
+  const p=PALETTES[cfg.palette], r=document.documentElement.style;
+  for(const k of ["deep","deep2","ondeep","softdeep","page","field","ink","soft","line","sun"]) r.setProperty("--"+k,p[k]);
+  document.querySelector("meta[name=theme-color]").content=p.sky[0][0];
+}
+function show(id){for(const x of ["morning","main","ask"]) $(x).hidden=x!==id; scrollTo(0,0)}
+
+/* ---------- Morning ---------- */
+// Same rule as the shortcut: the day turns over at the chosen hour, not midnight.
+function dayKey(t=Date.now()){const d=new Date(t);d.setHours(d.getHours()-cfg.hour);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+let run=null, tick=0, breathTimer=0, mode="", finished=false;
+
+function beginMorning(){
+  const now=Date.now(), key=dayKey(now); let t=store.get("today",null);
+  if(!t||t.day!==key){
+    const notes=store.get("notes",[]), note=notes.shift()||null;
+    store.set("notes",notes);
+    t={day:key,start:now,end:now+cfg.minutes*60000,done:[],note};
+  }else if(now>=t.end){ // the shortcut only sends us here while it is still blocking
+    t.start=now; t.end=now+cfg.minutes*60000;
+  }
+  store.set("today",t); openMorning(t);
+}
+function openMorning(t,preview=false){
+  run={...t,preview}; finished=false; show("morning");
+  const modes=[]; if(run.note&&cfg.useNote) modes.push(["note","Note"]);
+  if(cfg.useBreathe) modes.push(["breathe","Breathe"]);
+  if(cfg.useList&&cfg.list.length) modes.push(["list","To do"]);
+  if(cfg.useNote&&!run.note&&cfg.line.trim()) modes.push(["note","Note"]);
+  $("switch").replaceChildren(...modes.map(([m,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.mode=m;b.onclick=()=>setMode(m);return b}));
+  $("switch").hidden=modes.length<2;
+  $("mSettings").hidden=!preview; $("mSettings").textContent=preview?"Back to settings":"Open settings";
+  setMode(modes.length?modes[0][0]:"");
+  clearInterval(tick); tick=setInterval(frame,1000); frame();
+}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(" ")})`};
+function frame(){
+  const now=Date.now(), p=Math.min(1,Math.max(0,(now-run.start)/(run.end-run.start)));
+  const s=PALETTES[cfg.palette].sky, i=p<.5?0:1, k=(p-i*.5)*2, r=document.documentElement.style;
+  r.setProperty("--sky1",mix(s[i][0],s[i+1][0],k)); r.setProperty("--sky2",mix(s[i][1],s[i+1][1],k));
+  $("sky").style.setProperty("--rise",(.12+p*.88).toFixed(4));
+  const hi=cfg.name.trim()?`Good morning, ${cfg.name.trim()}`:"Good morning";
+  if(p<1){
+    $("mTitle").textContent=hi;
+    const left=Math.ceil((run.end-now)/60000);
+    const clock=new Date(run.end).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+    const text=run.preview?"This preview runs for 30 seconds.":`${left<=1?"Less than a minute":mins(left)} left. Your apps open at ${clock}.`;
+    if($("mSub").textContent!==text) $("mSub").textContent=text;
+  }else if(!finished){
+    finished=true; clearInterval(tick); clearTimeout(breathTimer); $("halo").classList.remove("in");
+    $("mTitle").textContent="The day is yours"; $("mSub").textContent="Your apps are open again.";
+    $("mSettings").hidden=false;
+    if(mode==="breathe") $("act").replaceChildren();
+  }
+}
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function setMode(m){
+  mode=m; clearTimeout(breathTimer); $("halo").classList.remove("in");
+  for(const b of $("switch").children) b.setAttribute("aria-pressed",b.dataset.mode===m);
+  const a=$("act"); a.replaceChildren();
+  if(m==="note"){
+    a.append(el("p","note",run.note?run.note.text:cfg.line));
+    if(run.note&&run.note.from) a.append(el("p","from",`From ${run.note.from}`));
+  }else if(m==="list"){
+    const ul=el("ul","todo");
+    cfg.list.forEach(x=>{const li=el("li"),l=el("label"),c=el("input");c.type="checkbox";c.checked=run.done.includes(x);
+      c.onchange=()=>{run.done=c.checked?[...run.done,x]:run.done.filter(y=>y!==x);if(!run.preview){const t=store.get("today",null);if(t){t.done=run.done;store.set("today",t)}}};
+      l.append(c,el("span","",x));li.append(l);ul.append(li)});
+    a.append(ul);
+  }else if(m==="breathe"&&!finished){
+    const cue=el("p","cue"); a.append(cue);
+    const phases=[["Breathe in",cfg.bIn,true],["Hold",cfg.bHold,true],["Breathe out",cfg.bOut,false]].filter(x=>x[1]>0);
+    const step=i=>{const [w,s,on]=phases[i];cue.textContent=w;$("halo").style.setProperty("--breath",s+"s");$("halo").classList.toggle("in",on);breathTimer=setTimeout(step,s*1000,(i+1)%phases.length)};
+    breathTimer=setTimeout(step,60,0);
+  }
+}
+$("mSettings").onclick=()=>{clearInterval(tick);clearTimeout(breathTimer);openMain("settings")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&run&&!$("morning").hidden&&!finished) frame()});
+
+/* ---------- Settings ---------- */
+function openMain(tab="settings"){show("main");fill();setTab(tab)}
+function setTab(t){
+  for(const b of document.querySelectorAll("[data-tab]")) b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+  for(const s of ["settings","setup","send"]) $(s).hidden=s!==t;
+  if(t==="setup") steps();
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+for(let h=1;h<12;h++) $("hour").add(new Option(hourName(h),h));
+const checks=["useBreathe","useList","useNote"], nums={minutes:[1,120],bIn:[2,12],bHold:[0,12],bOut:[2,16]};
+function fill(){
+  paint(); $("lead").textContent=`Your chosen apps wait ${mins(cfg.minutes)} after you first reach for them each morning.`;
+  $("name").value=cfg.name; $("hour").value=cfg.hour; $("list").value=cfg.list.join("\n"); $("line").value=cfg.line;
+  for(const k in nums) $(k).value=cfg[k];
+  for(const k of checks) $(k).checked=cfg[k];
+  $("breathOpts").hidden=!cfg.useBreathe; $("listOpts").hidden=!cfg.useList; $("noteOpts").hidden=!cfg.useNote;
+  $("pals").replaceChildren(...Object.entries(PALETTES).map(([k,p])=>{
+    const b=el("button"); b.setAttribute("aria-pressed",k===cfg.palette);
+    const s=el("span","sw"); s.style.background=`linear-gradient(${p.sky[1][0]},${p.sky[1][1]})`;
+    const sun=el("b"); sun.style.background=p.sun; const w=el("u"); w.style.background=p.deep; s.append(sun,w);
+    b.append(s,document.createTextNode(p.label)); b.onclick=()=>{cfg.palette=k;commit();fill();$("pals").querySelector("[aria-pressed=true]").focus()}; return b}));
+}
+function commit(){$("cfgMsg").textContent=save()?"Saved.":"Couldn't save. Turn off Private Browsing and try again."}
+$("name").oninput=e=>{cfg.name=e.target.value;commit()};
+$("line").oninput=e=>{cfg.line=e.target.value;commit()};
+$("list").oninput=e=>{cfg.list=clean({list:e.target.value.split("\n")}).list;commit()};
+const timeChanged=()=>{$("timeMsg").textContent="If your shortcut is already built, change this number there too. See iPhone setup."};
+$("hour").onchange=e=>{cfg.hour=+e.target.value;commit();timeChanged()};
+for(const k in nums) $(k).onchange=e=>{cfg[k]=int(e.target.value,...nums[k],cfg[k]);commit();fill();if(k==="minutes")timeChanged()};
+for(const k of checks) $(k).onchange=e=>{cfg[k]=e.target.checked;commit();fill()};
+$("preview").onclick=()=>{const n=Date.now();openMorning({start:n,end:n+30000,done:[],note:null},true)};
+
+/* ---------- Setup guide ---------- */
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch{return false}}
+function steps(){
+  const link=base+"#go", h=cfg.hour;
+  const S=[
+    [0,"Adjust Date",`Set it to Subtract ${h} ${h===1?"hour":"hours"} from Current Date.`,"This makes your day start at "+hourName(h)+"."],
+    [0,"Format Date","Give it the Adjusted Date. Set Date Format to Custom and use this format:","","yyyy-MM-dd"],
+    [0,"Get File from Folder","Choose the Shortcuts folder in iCloud Drive, turn off Error If Not Found, and use this file path:","It may appear as Get File.","slow-morning.txt"],
+    [0,"Get Text from Input","Give it the File from step 3."],
+    [0,"If","Set it to: Text is Formatted Date.","Choose Formatted Date as the variable, don't type it. This also adds Otherwise and End If. Keep the next four steps above Otherwise."],
+    [1,"Get Details of Files","Get Last Modified Date from the File in step 3."],
+    [1,"Get Time Between Dates","From Last Modified Date to Current Date, in Minutes."],
+    [1,"If",`Set it to: Time Between Dates is less than ${cfg.minutes}.`,"Delete this one's Otherwise. Its End If stays."],
+    [2,"Open URLs","Put it inside the If from step 8, with this link:","",link],
+    [1,"Save File","Put it under Otherwise. Save the Formatted Date to the Shortcuts folder, turn off Ask Where to Save, turn on Overwrite If File Exists, and use this subpath:","","slow-morning.txt"],
+    [1,"Open URLs","Put it right after Save File, still under Otherwise, with the same link:","",link]
+  ];
+  $("steps").replaceChildren(...S.map(([d,name,text,small,cp])=>{
+    const li=el("li",d?(d===2?"in2":"in"):""); li.append(el("b","",name),document.createElement("br"),document.createTextNode(text));
+    if(cp){const b=el("button","copy",cp);b.setAttribute("aria-label","Copy "+cp);b.onclick=async()=>{const ok=await copy(cp);b.textContent=ok?"Copied":"Press and hold to copy: "+cp;setTimeout(()=>b.textContent=cp,ok?1200:5000)};li.append(document.createElement("br"),b)}
+    if(small) li.append(el("small","",small)); return li}));
+}
+
+/* ---------- Sharing ---------- */
+async function share(url,text,msg){
+  try{
+    if(navigator.share){await navigator.share({text,url});msg.textContent="Shared.";return}
+  }catch(e){if(e.name==="AbortError"){msg.textContent="Not sent.";return}}
+  msg.textContent=await copy(url)?"Link copied. Paste it into a message.":url;
+}
+$("shareNote").onclick=()=>{
+  const text=$("noteText").value.trim();
+  if(!text){$("noteMsg").textContent="Write a note first.";$("noteText").focus();return}
+  share(base+"#note="+encode({text,from:cfg.name.trim()}),"A note for your next slow morning",$("noteMsg"));
+};
+$("shareCfg").onclick=()=>share(base+"#cfg="+encode({...cfg,name:""}),"Slow Morning settings",$("cfgMsg"));
+function ask(title,text,yes,no,fn){
+  paint();show("ask");$("askTitle").textContent=title;$("askText").textContent=text;$("askYes").textContent=yes;$("askNo").textContent=no;
+  $("askYes").onclick=fn;$("askNo").onclick=()=>openMain();
+}
+
+/* ---------- Start ---------- */
+function route(){
+  const h=location.hash.slice(1); clearInterval(tick); clearTimeout(breathTimer);
+  if(h) history.replaceState(null,"",base); // so a restored tab doesn't restart the timer
+  paint();
+  try{
+    if(h==="go") return beginMorning();
+    if(h.startsWith("note=")){
+      const n=decode(h.slice(5)), text=str(n.text,280,"").trim(), from=str(n.from,30,"").trim();
+      if(!text) throw 0;
+      return ask(from?`${from} left you a note`:"Someone left you a note","Keep it sealed, and it will be waiting on your next slow morning.","Save for morning","Don't save",()=>{
+        const list=store.get("notes",[]); list.push({text,from}); const ok=store.set("notes",list.slice(-30));
+        openMain(); $("lead").textContent=ok?"Your note is sealed until morning.":"Couldn't save the note. Turn off Private Browsing and open the link again.";
+      });
+    }
+    if(h.startsWith("cfg=")){
+      const c=clean(decode(h.slice(4)));
+      return ask("Use these settings?",`They start the day at ${hourName(c.hour)} with a wait of ${mins(c.minutes)}, and replace the settings on this phone. Your name stays.`,"Use these settings","Keep mine",()=>{cfg={...c,name:cfg.name};save();openMain()});
+    }
+  }catch{ openMain(); $("lead").textContent="That link is incomplete. Ask for it to be sent again."; return }
+  const t=store.get("today",null);
+  t&&Date.now()<t.end?openMorning(t):openMain();
+}
+$("standalone").hidden=!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+$("localWarn").hidden=location.protocol==="https:";
+addEventListener("hashchange",route); route();
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
