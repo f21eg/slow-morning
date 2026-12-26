@@ -73,7 +73,12 @@ canvas{display:block}
 .row input[type=text],.row select{border:0;background:var(--field);border-radius:14px;padding:9px 14px;min-height:48px}
 .row input[type=text]{width:54%}
 .row select{appearance:none;-webkit-appearance:none;text-align:center;font-weight:600}
-.sub-rows{padding-left:20px}
+.main-rows{margin-top:22px}
+details{margin-top:14px}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:58px;font-weight:650;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+details[open] summary::after{transform:rotate(225deg)}
 .step{display:flex;align-items:center;flex:none;background:var(--field);border-radius:14px}
 .step button{width:46px;height:48px;border:0;background:none;font-size:23px;line-height:1;border-radius:14px}
 .step button:active{background:var(--line)}
@@ -93,7 +98,7 @@ textarea{display:block;width:100%;border:0;border-radius:18px;background:var(--f
 .btn{display:block;width:100%;min-height:58px;border:0;border-radius:20px;background:var(--deep);color:var(--ondeep);font-size:18px;font-weight:650;margin-top:14px;padding:10px 18px;transition:transform .15s}
 .btn:active{transform:scale(.98)}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
-#preview{margin-top:34px}
+#preview{margin-top:26px}
 .msg{min-height:26px;margin-top:12px;color:var(--soft);overflow-wrap:anywhere}
 #timeMsg:empty{min-height:0;margin:0}
 .warn{background:var(--sun);color:var(--onsun)!important;border-radius:18px;padding:16px 18px;margin-top:20px}
@@ -161,30 +166,26 @@ textarea{display:block;width:100%;border:0;border-radius:18px;background:var(--f
   <p class="warn" id="standalone" hidden>You opened this from an icon that keeps its own separate settings. Make your changes in Safari instead, because that's where your morning page opens.</p>
 
   <section id="settings">
-    <h2>Your morning</h2>
-    <label class="row"><span>Your name</span><input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Optional"></label>
-    <label class="row"><span>New day starts at<small>The first blocked app you open after this starts the timer</small></span><select id="hour"></select></label>
-    <div class="row"><label for="minutes">Minutes to wait</label><input type="number" id="minutes" min="1" max="120" inputmode="numeric"></div>
-    <p class="msg" id="timeMsg" role="status"></p>
-
     <h2>Where you wake up</h2>
     <div class="pals" id="pals"></div>
 
-    <h2>While you wait</h2>
-    <label class="row"><span>Breathing<small>Follow the sun as it swells and settles</small></span><input type="checkbox" id="useBreathe"></label>
-    <div class="sub-rows" id="breathOpts">
-      <div class="row"><label for="bIn">Breathe in, seconds</label><input type="number" id="bIn" min="2" max="12" inputmode="numeric"></div>
-      <div class="row"><label for="bHold">Hold, seconds</label><input type="number" id="bHold" min="0" max="12" inputmode="numeric"></div>
-      <div class="row"><label for="bOut">Breathe out, seconds</label><input type="number" id="bOut" min="2" max="16" inputmode="numeric"></div>
+    <div class="main-rows">
+      <div class="row"><label for="minutes">Minutes to wait</label><input type="number" id="minutes" min="1" max="120" inputmode="numeric"></div>
+      <label class="row"><span>Your name</span><input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Optional"></label>
     </div>
-    <label class="row"><span>Small things to do</span><input type="checkbox" id="useList"></label>
-    <div id="listOpts"><label class="lab" for="list">Your list<small>One per line, up to 6</small></label><textarea id="list"></textarea></div>
-    <label class="row"><span>A note</span><input type="checkbox" id="useNote"></label>
-    <div id="noteOpts"><label class="lab" for="line">When no one has sent you a note, show</label><textarea id="line" maxlength="280"></textarea></div>
-
+    <p class="msg" id="timeMsg" role="status"></p>
     <button class="btn" id="preview">Preview a morning</button>
-    <button class="btn alt" id="shareCfg">Send these settings to another phone</button>
     <p class="msg" id="cfgMsg" role="status">Changes save as you make them.</p>
+
+    <details>
+      <summary>More options</summary>
+      <label class="row"><span>New day starts at<small>The first blocked app you open after this starts the timer</small></span><select id="hour"></select></label>
+      <label class="row"><span>Breathing</span><input type="checkbox" id="useBreathe"></label>
+      <label class="lab" for="list">Small things to do<small>One per line, up to 6. Leave empty to hide the list.</small></label><textarea id="list"></textarea>
+      <label class="lab" for="line">Your everyday note<small>Shows when no one has sent you one</small></label><textarea id="line" maxlength="280"></textarea>
+      <button class="btn alt" id="shareCfg">Send these settings to another phone</button>
+      <p class="msg" id="shareMsg" role="status"></p>
+    </details>
   </section>
 
   <section id="setup" hidden>
@@ -234,7 +235,7 @@ const PALETTES = {
   dusk:  {label:"Dusk",  deep:"#363653",deep2:"#454566",ondeep:"#f0eff7",softdeep:"#cac8de",page:"#efeef5",field:"#fbfafd",ink:"#302f49",soft:"#5c5a76",line:"#d0cede",sun:"#f2dca6",sky:[["#3b3b61","#9a90ae"],["#8582ae","#e5cfcf"],["#bdbbde","#f6eadd"]]},
   rain:  {label:"Rain",  deep:"#303c44",deep2:"#3f4d56",ondeep:"#eef2f3",softdeep:"#c3ced3",page:"#ecefef",field:"#fafbfb",ink:"#29353c",soft:"#56646c",line:"#cbd3d6",sun:"#ecccb4",sky:[["#52636d","#909da3"],["#93a4ac","#d3d0cb"],["#c3d0d4","#ebe7e1"]]}
 };
-const DEFAULTS = {name:"",hour:5,minutes:15,palette:"coast",useBreathe:true,bIn:4,bHold:0,bOut:6,useList:true,list:["Drink a glass of water","Open the curtains","Stretch for a minute"],useNote:true,line:"Nothing needs you yet."};
+const DEFAULTS = {name:"",hour:5,minutes:15,palette:"coast",useBreathe:true,bIn:4,bHold:0,bOut:6,list:["Drink a glass of water","Open the curtains","Stretch for a minute"],line:"Nothing needs you yet."};
 
 const store = {
   get(k,d){try{const v=localStorage.getItem("sm."+k);return v?JSON.parse(v):d}catch{return d}},
@@ -247,8 +248,8 @@ function clean(c){
   return {name:str(c.name,30,D.name),hour:int(c.hour,1,11,D.hour),minutes:int(c.minutes,1,120,D.minutes),
     palette:Object.hasOwn(PALETTES,c.palette)?c.palette:D.palette,
     useBreathe:yes(c.useBreathe,true),bIn:int(c.bIn,2,12,D.bIn),bHold:int(c.bHold,0,12,D.bHold),bOut:int(c.bOut,2,16,D.bOut),
-    useList:yes(c.useList,true),list:(Array.isArray(c.list)?c.list:D.list).filter(x=>typeof x==="string"&&x.trim()).slice(0,6).map(x=>x.trim().slice(0,60)),
-    useNote:yes(c.useNote,true),line:str(c.line,280,D.line)};
+    list:(Array.isArray(c.list)?c.list:D.list).filter(x=>typeof x==="string"&&x.trim()).slice(0,6).map(x=>x.trim().slice(0,60)),
+    line:str(c.line,280,D.line)};
 }
 let cfg=clean(store.get("cfg"));
 const save=()=>store.set("cfg",cfg);
@@ -367,10 +368,10 @@ function beginMorning(){
 }
 function openMorning(t,preview=false){
   run={...t,preview}; finished=false; show("morning");
-  const modes=[]; if(run.note&&cfg.useNote) modes.push(["note","Note"]);
+  const modes=[]; if(run.note) modes.push(["note","Note"]);
   if(cfg.useBreathe) modes.push(["breathe","Breathe"]);
-  if(cfg.useList&&cfg.list.length) modes.push(["list","To do"]);
-  if(cfg.useNote&&!run.note&&cfg.line.trim()) modes.push(["note","Note"]);
+  if(cfg.list.length) modes.push(["list","To do"]);
+  if(!run.note&&cfg.line.trim()) modes.push(["note","Note"]);
   $("switch").replaceChildren(...modes.map(([m,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.mode=m;b.onclick=()=>setMode(m);return b}));
   $("switch").hidden=modes.length<2;
   $("mSettings").hidden=!preview; $("mSettings").textContent=preview?"Back to settings":"Open settings";
@@ -427,7 +428,7 @@ function setTab(t){
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 for(let h=1;h<12;h++) $("hour").add(new Option(hourName(h),h));
-const checks=["useBreathe","useList","useNote"], nums={minutes:[1,120],bIn:[2,12],bHold:[0,12],bOut:[2,16]};
+const nums={minutes:[1,120]};
 for(const k in nums){
   const input=$(k), box=el("div","step"), name=document.querySelector(`label[for=${k}]`).textContent;
   const button=(sign,by,word)=>{const b=el("button","",sign);b.setAttribute("aria-label",`${word}: ${name}`);b.onclick=()=>{input.value=+input.value+by;input.onchange({target:input})};return b};
@@ -437,8 +438,7 @@ function fill(){
   paint(); $("lead").textContent=`Your chosen apps wait ${mins(cfg.minutes)} after you first reach for them each morning.`;
   $("name").value=cfg.name; $("hour").value=cfg.hour; $("list").value=cfg.list.join("\n"); $("line").value=cfg.line;
   for(const k in nums) $(k).value=cfg[k];
-  for(const k of checks) $(k).checked=cfg[k];
-  $("breathOpts").hidden=!cfg.useBreathe; $("listOpts").hidden=!cfg.useList; $("noteOpts").hidden=!cfg.useNote;
+  $("useBreathe").checked=cfg.useBreathe;
   $("pals").replaceChildren(...Object.entries(PALETTES).map(([k,p])=>{
     const b=el("button"); b.setAttribute("aria-pressed",k===cfg.palette);
     b.append(postcard(k),document.createTextNode(p.label)); b.onclick=()=>{cfg.palette=k;commit();fill();dawn=performance.now();$("pals").querySelector("[aria-pressed=true]").focus()}; return b}));
@@ -450,7 +450,7 @@ $("list").oninput=e=>{cfg.list=clean({list:e.target.value.split("\n")}).list;com
 const timeChanged=()=>{$("timeMsg").textContent="If your shortcut is already built, change this number there too. See iPhone setup."};
 $("hour").onchange=e=>{cfg.hour=+e.target.value;commit();timeChanged()};
 for(const k in nums) $(k).onchange=e=>{cfg[k]=int(e.target.value,...nums[k],cfg[k]);commit();fill();if(k==="minutes")timeChanged()};
-for(const k of checks) $(k).onchange=e=>{cfg[k]=e.target.checked;commit();fill()};
+$("useBreathe").onchange=e=>{cfg.useBreathe=e.target.checked;commit()};
 $("preview").onclick=()=>{const n=Date.now();openMorning({start:n,end:n+30000,done:[],note:null},true)};
 
 /* ---------- Setup guide ---------- */
@@ -490,7 +490,7 @@ $("shareNote").onclick=()=>{
   if(!text){$("noteMsg").textContent="Write a note first.";$("noteText").focus();return}
   share(base+"#note="+encode({text,from:cfg.name.trim()}),"A note for your next slow morning",$("noteMsg"));
 };
-$("shareCfg").onclick=()=>share(base+"#cfg="+encode({...cfg,name:""}),"Slow Morning settings",$("cfgMsg"));
+$("shareCfg").onclick=()=>share(base+"#cfg="+encode({...cfg,name:""}),"Slow Morning settings",$("shareMsg"));
 const ENVELOPE=`<svg viewBox="0 0 310 210"><rect width="310" height="210" rx="18" fill="var(--page)"/><path d="M10 205 136 104a30 30 0 0 1 38 0l126 101" fill="none" stroke="var(--line)" stroke-width="2.5"/><path d="M4 8Q8 0 18 0H292q10 0 14 8L175 121a31 31 0 0 1-40 0Z" fill="var(--field)" stroke="var(--line)" stroke-width="2.5"/><circle cx="155" cy="120" r="31" fill="var(--sun)"/></svg>`;
 function ask(title,text,yes,no,fn,palette){
   paint();show("ask");palette?$("askArt").replaceChildren(postcard(palette)):$("askArt").innerHTML=ENVELOPE;$("askTitle").textContent=title;$("askText").textContent=text;$("askYes").textContent=yes;$("askNo").textContent=no;
