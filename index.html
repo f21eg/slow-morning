@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2f4a5e">
+<meta name="theme-color" content="#2c465c">
+<meta property="og:title" content="Slow Morning">
+<meta property="og:description" content="A quiet start, before the phone.">
+<meta property="og:image" content="https://f21eg.github.io/slow-morning/preview.jpg">
 <title>Slow Morning</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -12,86 +15,128 @@
 :root{
   --deep:#1f3a4b; --deep2:#2b4b5e; --ondeep:#eaf2f4; --softdeep:#b9ced6;
   --page:#e9f0f1; --field:#f8fbfb; --ink:#1d3441; --soft:#4a6270; --line:#c3d2d6;
-  --sun:#f3c3a2; --sky1:#4d6b80; --sky2:#cfe0e3;
+  --sun:#f3c3a2; --onsun:#352317;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+body.dark{background:var(--deep)}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.sheet :focus-visible{outline-color:var(--deep)}
 h1,h2,p{margin:0}
+canvas{display:block}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding-left:24px;padding-right:24px}
+
+/* Segmented control, shared by the morning page and the settings tabs */
+.switch{display:flex;gap:4px;background:var(--deep2);border-radius:18px;padding:4px}
+.switch button{flex:1;min-height:46px;padding:0 6px;border:0;border-radius:14px;background:none;color:var(--ondeep);font-size:16px;font-weight:500;white-space:nowrap;transition:background-color .25s,color .25s}
+.switch [aria-pressed=true],.switch [aria-current=page]{background:var(--ondeep);color:var(--deep);font-weight:650}
 
 /* Morning */
 #morning{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--deep);color:var(--ondeep)}
-.sky{position:relative;flex:1 1 44%;min-height:190px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
-.sun{position:absolute;left:50%;bottom:0;width:132px;height:132px;margin-left:-66px;transform:translateY(calc(100% - var(--rise,0) * 1.9 * 100%));transition:transform 1.2s linear}
-.sun i{position:absolute;inset:0;border-radius:50%;background:var(--sun)}
-.sun .halo{opacity:.34;transform:scale(1.15);transition:transform var(--breath,1s) ease-in-out,opacity var(--breath,1s) ease-in-out}
-.sun .halo.in{transform:scale(1.95);opacity:.5}
-.water{flex:1 1 56%;display:flex;flex-direction:column;overflow-y:auto;padding:26px 26px calc(18px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
-.water h1{font-size:33px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-.water .sub{color:var(--softdeep);margin-top:6px}
-.act{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
-.cue{font-size:25px;font-weight:500}
-.note{font-size:22px;line-height:1.45;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
-.from{color:var(--softdeep);margin-top:10px}
+.sky{position:relative;flex:0 0 46%}
+.sky canvas,.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.water{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;padding-top:10px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.water h1{font-size:40px;line-height:1.08;font-weight:650;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+.water .sub{color:var(--softdeep);margin-top:10px;text-wrap:balance}
+.act{flex:1;min-height:64px;overflow-y:auto;display:flex;flex-direction:column;margin:12px -6px;padding:4px 6px}
+.act>:first-child{margin-top:auto}
+.act>:last-child{margin-bottom:auto}
+.cue{font-size:29px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.note{font-size:24px;line-height:1.4;font-weight:500;letter-spacing:-.005em;white-space:pre-wrap;overflow-wrap:anywhere}
+.from{color:var(--softdeep);margin-top:8px}
 .todo{list-style:none;margin:0;padding:0}
-.todo label{display:flex;gap:14px;align-items:center;min-height:48px;font-size:20px;cursor:pointer}
-.todo input{appearance:none;-webkit-appearance:none;flex:none;width:27px;height:27px;margin:0;border:2px solid var(--softdeep);border-radius:50%}
-.todo input:checked{background:var(--sun);border-color:var(--sun)}
+.todo label{display:flex;gap:16px;align-items:center;min-height:50px;font-size:20px;line-height:1.3;cursor:pointer}
+.todo span{overflow-wrap:anywhere;min-width:0;transition:color .3s}
+.todo input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--softdeep);border-radius:50%;transition:background-color .3s,border-color .3s}
+.todo input:checked{border-color:var(--sun);background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23352317' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
 .todo input:checked+span{color:var(--softdeep)}
-.switch{display:flex;gap:4px;background:var(--deep2);border-radius:16px;padding:4px}
-.switch button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ondeep)}
-.switch button[aria-pressed=true]{background:var(--ondeep);color:var(--deep);font-weight:600}
-.quiet{border:0;background:none;color:var(--softdeep);min-height:44px;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+.quiet{border:0;border-radius:18px;background:none;color:var(--ondeep);min-height:46px;margin-top:8px;font-weight:500}
 
-/* Everything else */
-.sheet{max-width:560px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom))}
-.sheet h1{font-size:34px;line-height:1.15;font-weight:650;letter-spacing:-.015em}
-.sheet h2{font-size:21px;font-weight:650;margin:38px 0 12px}
-.lead{color:var(--soft);margin-top:8px}
-.nav{display:flex;gap:22px;margin:22px 0 0;border-bottom:1px solid var(--line)}
-.nav button{border:0;background:none;padding:0 0 10px;min-height:44px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
-.nav button[aria-current=page]{color:var(--ink);font-weight:600;border-color:var(--deep)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
-.row>span small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
-.row input[type=text],.row select,.row input[type=number]{border:0;background:var(--field);border-radius:10px;padding:9px 12px;min-height:44px;text-align:right}
-.row input[type=text]{width:52%}
-.row input[type=number]{width:84px}
-.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--deep);flex:none}
-textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:12px 14px;min-height:112px;resize:vertical}
-.lab{display:block;margin:18px 0 6px}
-.lab small{display:block;color:var(--soft);font-size:14px}
-.pals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.pals button{border:0;background:none;padding:0;font-size:15px}
-.pals .sw{display:block;position:relative;height:92px;border-radius:14px;overflow:hidden;margin-bottom:6px}
-.pals .sw b{position:absolute;left:50%;top:32px;width:30px;height:30px;margin-left:-15px;border-radius:50%}
-.pals .sw u{position:absolute;left:0;right:0;bottom:0;height:44px}
-.pals [aria-pressed=true]{font-weight:650}
-.pals [aria-pressed=true] .sw{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--deep)}
-.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--deep);color:var(--ondeep);font-weight:600;margin-top:18px;padding:10px 16px}
-.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
-.msg{min-height:26px;margin-top:10px;color:var(--soft)}
-.warn{background:var(--sun);color:#352317;border-radius:12px;padding:14px 16px;margin-top:20px}
-.steps{padding:0;margin:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding:12px 0 12px 42px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--ondeep);font-size:15px;font-weight:600;line-height:28px;text-align:center}
-.steps li.in{margin-left:22px}
-.steps li.in2{margin-left:44px}
-.steps small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:3px}
-.copy{display:inline-block;border:0;border-radius:8px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);padding:8px 12px;margin-top:8px;min-height:44px;text-align:left;overflow-wrap:anywhere;max-width:100%}
-@media (min-width:760px){.sun{width:180px;height:180px;margin-left:-90px}}
-@media (max-height:620px){.water{padding-top:18px}.water h1{font-size:27px}.act{padding:12px 0}}
-@media (prefers-reduced-motion:reduce){.sun,.sun .halo{transition:none}.sun .halo.in{transform:scale(1.15)}}
+/* Settings */
+.hero{position:relative;height:300px;background:var(--deep)}
+.intro{background:var(--deep);color:var(--ondeep);padding-top:6px;padding-bottom:22px}
+.dusk{background:var(--deep);color:var(--ondeep)}
+.dusk h1,#ask h1{font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.lead{color:var(--softdeep);margin-top:10px;max-width:34ch;text-wrap:pretty}
+.tabs{position:sticky;top:0;z-index:2;background:var(--deep);padding:8px 0 14px}
+.sheet{padding-top:10px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:38px 0 10px;text-wrap:balance}
+.sheet section>p{color:var(--soft);text-wrap:pretty}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row small,.lab small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.row>label:first-child,.row>span{flex:1;min-width:0}
+.row input[type=text],.row select,.step,textarea{box-shadow:inset 0 0 0 1px var(--line)}
+.row input[type=text],.row select{border:0;background:var(--field);border-radius:14px;padding:9px 14px;min-height:48px}
+.row input[type=text]{width:54%}
+.row select{appearance:none;-webkit-appearance:none;text-align:center;font-weight:600}
+.sub-rows{padding-left:20px}
+.step{display:flex;align-items:center;flex:none;background:var(--field);border-radius:14px}
+.step button{width:46px;height:48px;border:0;background:none;font-size:23px;line-height:1;border-radius:14px}
+.step button:active{background:var(--line)}
+.step input{width:44px;height:48px;border:0;padding:0;background:none;text-align:center;font-weight:650;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:54px;height:32px;margin:0;border-radius:16px;background:var(--soft);cursor:pointer;transition:background-color .25s}
+.row input[type=checkbox]::before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--field);transition:transform .25s,background-color .25s}
+.row input[type=checkbox]:checked{background:var(--deep)}
+.row input[type=checkbox]:checked::before{transform:translateX(22px);background:var(--sun)}
+textarea{display:block;width:100%;border:0;border-radius:18px;background:var(--field);padding:16px 18px;min-height:120px;resize:vertical}
+.lab{display:block;margin:18px 0 8px}
+.pals{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:16px}
+.pals button{border:0;background:none;padding:0;text-align:left;border-radius:20px}
+.pals canvas{width:100%;height:auto;aspect-ratio:8/5;border-radius:20px;margin-bottom:8px}
+.pals [aria-pressed=true]{font-weight:700}
+.pals [aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--deep)}
+.btn{display:block;width:100%;min-height:58px;border:0;border-radius:20px;background:var(--deep);color:var(--ondeep);font-size:18px;font-weight:650;margin-top:14px;padding:10px 18px;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#preview{margin-top:34px}
+.msg{min-height:26px;margin-top:12px;color:var(--soft);overflow-wrap:anywhere}
+#timeMsg:empty{min-height:0;margin:0}
+.warn{background:var(--sun);color:var(--onsun)!important;border-radius:18px;padding:16px 18px;margin-top:20px}
+
+/* Setup guide: indentation mirrors how Shortcuts nests an If */
+.steps{padding:0;margin:14px 0 0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 46px;overflow-wrap:anywhere}
+.steps li::before{content:counter(s);position:absolute;left:0;top:13px;width:30px;height:30px;border-radius:50%;background:var(--deep);color:var(--ondeep);font-size:15px;font-weight:650;line-height:30px;text-align:center}
+.steps li.in{margin-left:15px;padding-left:62px;border-left:2px solid var(--line)}
+.steps li.in::before{left:18px}
+.steps li.in2{margin-left:15px;padding-left:80px;border-left:2px solid var(--line)}
+.steps li.in2::before{left:36px}
+.steps li.else{counter-increment:none;margin-left:15px;padding:10px 0 10px 18px;border-left:2px solid var(--line)}
+.steps li.else::before{content:none}
+.steps b{font-weight:700}
+.steps small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:4px}
+.copy{display:block;border:0;border-radius:14px;background:var(--field);padding:10px 14px;margin-top:10px;min-height:46px;text-align:left;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+
+/* Send a note */
+.letter{position:relative;margin-top:22px}
+.letter textarea{min-height:210px;padding:22px 22px 60px;font-size:21px;line-height:1.45;border-radius:22px}
+.letter::after{content:"";position:absolute;right:22px;bottom:20px;width:36px;height:36px;border-radius:50%;background:var(--sun);pointer-events:none}
+
+/* A link someone sent */
+#ask{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--deep);color:var(--ondeep);padding-top:32px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.art{flex:1;display:flex;align-items:center;justify-content:center;min-height:220px;padding:20px 0 36px}
+.art svg{width:min(100%,310px);height:auto}
+.art canvas{width:100%;height:auto;aspect-ratio:8/5;border-radius:24px}
+#ask .lead{margin-bottom:22px}
+#ask .btn{background:var(--sun);color:var(--onsun)}
+#ask .btn.alt{background:none;color:var(--ondeep);box-shadow:inset 0 0 0 2px var(--softdeep)}
+
+@media (min-width:760px){.hero{height:380px}.dusk h1{font-size:56px}}
+@media (max-width:350px){.dusk h1,#ask h1{font-size:37px}.switch button{font-size:14px;padding:0}.wrap{padding-left:18px;padding-right:18px}}
+@media (max-height:620px){.water h1{font-size:30px}.water .sub{margin-top:4px}.sky{flex-basis:38%}.act{margin-top:6px;margin-bottom:8px}.todo label{min-height:44px;font-size:18px}.hero{height:220px}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 </style>
 </head>
 <body>
 
 <main id="morning" hidden>
-  <div class="sky" id="sky" aria-hidden="true"><div class="sun"><i class="halo" id="halo"></i><i></i></div></div>
-  <div class="water">
+  <div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
+  <div class="water wrap">
     <h1 id="mTitle"></h1>
     <p class="sub" id="mSub"></p>
     <div class="act" id="act"></div>
@@ -100,32 +145,37 @@ textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12p
   </div>
 </main>
 
-<main id="main" class="sheet" hidden>
-  <h1>Slow Morning</h1>
-  <p class="lead" id="lead"></p>
-  <p class="warn" id="standalone" hidden>You opened this from an icon that keeps its own separate settings. Make your changes in Safari instead, because that's where your morning page opens.</p>
-  <nav class="nav" aria-label="Sections">
+<main id="main" hidden>
+  <div class="hero" id="hero" aria-hidden="true"><canvas id="heroSky"></canvas></div>
+  <header class="dusk"><div class="wrap intro" id="intro">
+    <h1>Slow Morning</h1>
+    <p class="lead" id="lead"></p>
+  </div></header>
+  <nav class="tabs" aria-label="Sections"><div class="wrap"><div class="switch">
     <button data-tab="settings">Settings</button>
     <button data-tab="setup">iPhone setup</button>
     <button data-tab="send">Send a note</button>
-  </nav>
+  </div></div></nav>
+
+  <div class="sheet wrap">
+  <p class="warn" id="standalone" hidden>You opened this from an icon that keeps its own separate settings. Make your changes in Safari instead, because that's where your morning page opens.</p>
 
   <section id="settings">
     <h2>Your morning</h2>
     <label class="row"><span>Your name</span><input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Optional"></label>
     <label class="row"><span>New day starts at<small>The first blocked app you open after this starts the timer</small></span><select id="hour"></select></label>
-    <label class="row"><span>Minutes to wait</span><input type="number" id="minutes" min="1" max="120" inputmode="numeric"></label>
+    <div class="row"><label for="minutes">Minutes to wait</label><input type="number" id="minutes" min="1" max="120" inputmode="numeric"></div>
     <p class="msg" id="timeMsg" role="status"></p>
 
-    <h2>Colors</h2>
+    <h2>Where you wake up</h2>
     <div class="pals" id="pals"></div>
 
     <h2>While you wait</h2>
-    <label class="row"><span>Breathing</span><input type="checkbox" id="useBreathe"></label>
-    <div id="breathOpts">
-      <label class="row"><span>Breathe in, seconds</span><input type="number" id="bIn" min="2" max="12" inputmode="numeric"></label>
-      <label class="row"><span>Hold, seconds</span><input type="number" id="bHold" min="0" max="12" inputmode="numeric"></label>
-      <label class="row"><span>Breathe out, seconds</span><input type="number" id="bOut" min="2" max="16" inputmode="numeric"></label>
+    <label class="row"><span>Breathing<small>Follow the sun as it swells and settles</small></span><input type="checkbox" id="useBreathe"></label>
+    <div class="sub-rows" id="breathOpts">
+      <div class="row"><label for="bIn">Breathe in, seconds</label><input type="number" id="bIn" min="2" max="12" inputmode="numeric"></div>
+      <div class="row"><label for="bHold">Hold, seconds</label><input type="number" id="bHold" min="0" max="12" inputmode="numeric"></div>
+      <div class="row"><label for="bOut">Breathe out, seconds</label><input type="number" id="bOut" min="2" max="16" inputmode="numeric"></div>
     </div>
     <label class="row"><span>Small things to do</span><input type="checkbox" id="useList"></label>
     <div id="listOpts"><label class="lab" for="list">Your list<small>One per line, up to 6</small></label><textarea id="list"></textarea></div>
@@ -160,14 +210,15 @@ textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12p
   <section id="send" hidden>
     <h2>Leave a note for their morning</h2>
     <p>Send it as a message. When they tap the link, it stays sealed until their next morning.</p>
-    <label class="lab" for="noteText">Your note</label>
-    <textarea id="noteText" maxlength="280"></textarea>
+    <div class="letter"><textarea id="noteText" maxlength="280" aria-label="Your note" placeholder="Write something for them to wake up to"></textarea></div>
     <button class="btn" id="shareNote">Send note</button>
     <p class="msg" id="noteMsg" role="status"></p>
   </section>
+  </div>
 </main>
 
-<main id="ask" class="sheet" hidden>
+<main id="ask" class="wrap" hidden>
+  <div class="art" id="askArt" aria-hidden="true"></div>
   <h1 id="askTitle"></h1><p class="lead" id="askText"></p>
   <button class="btn" id="askYes"></button><button class="btn alt" id="askNo"></button>
 </main>
@@ -175,11 +226,12 @@ textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12p
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 // Low-saturation cool bases; each sun is the soft warm complement of its sky.
 const PALETTES = {
-  coast: {label:"Coast", deep:"#1f3a4b",deep2:"#2b4b5e",ondeep:"#eaf2f4",softdeep:"#b9ced6",page:"#e9f0f1",field:"#f8fbfb",ink:"#1d3441",soft:"#4a6270",line:"#c3d2d6",sun:"#f3c3a2",sky:[["#3b586d","#7f97a4"],["#7c9fb0","#dccfc6"],["#b4d3da","#f0e6dc"]]},
-  meadow:{label:"Meadow",deep:"#28423a",deep2:"#355348",ondeep:"#edf4ee",softdeep:"#bdd2c5",page:"#ebf1eb",field:"#f9fbf8",ink:"#22382f",soft:"#4d6559",line:"#c6d4c9",sun:"#f1c4b4",sky:[["#46645a","#8ba396"],["#88a998","#ddd3c6"],["#bcd6c6","#f0eadf"]]},
-  dusk:  {label:"Dusk",  deep:"#363653",deep2:"#454566",ondeep:"#f0eff7",softdeep:"#cac8de",page:"#efeef5",field:"#fbfafd",ink:"#302f49",soft:"#5c5a76",line:"#d0cede",sun:"#f2dca6",sky:[["#55557a","#9593b0"],["#9896ba","#dfd1d2"],["#c9c7e0","#f3e9df"]]},
+  coast: {label:"Coast", deep:"#1f3a4b",deep2:"#2b4b5e",ondeep:"#eaf2f4",softdeep:"#b9ced6",page:"#e9f0f1",field:"#f8fbfb",ink:"#1d3441",soft:"#4a6270",line:"#c3d2d6",sun:"#f3c3a2",sky:[["#2c465c","#8f98a3"],["#6d94a9","#e4cec0"],["#a8cfdc","#f5e9dc"]]},
+  meadow:{label:"Meadow",deep:"#28423a",deep2:"#355348",ondeep:"#edf4ee",softdeep:"#bdd2c5",page:"#ebf1eb",field:"#f9fbf8",ink:"#22382f",soft:"#4d6559",line:"#c6d4c9",sun:"#f1c4b4",sky:[["#33524a","#93a598"],["#7ba491","#e2d3c4"],["#b2d3c1","#f4ecdf"]]},
+  dusk:  {label:"Dusk",  deep:"#363653",deep2:"#454566",ondeep:"#f0eff7",softdeep:"#cac8de",page:"#efeef5",field:"#fbfafd",ink:"#302f49",soft:"#5c5a76",line:"#d0cede",sun:"#f2dca6",sky:[["#3b3b61","#9a90ae"],["#8582ae","#e5cfcf"],["#bdbbde","#f6eadd"]]},
   rain:  {label:"Rain",  deep:"#303c44",deep2:"#3f4d56",ondeep:"#eef2f3",softdeep:"#c3ced3",page:"#ecefef",field:"#fafbfb",ink:"#29353c",soft:"#56646c",line:"#cbd3d6",sun:"#ecccb4",sky:[["#52636d","#909da3"],["#93a4ac","#d3d0cb"],["#c3d0d4","#ebe7e1"]]}
 };
 const DEFAULTS = {name:"",hour:5,minutes:15,palette:"coast",useBreathe:true,bIn:4,bHold:0,bOut:6,useList:true,list:["Drink a glass of water","Open the curtains","Stretch for a minute"],useNote:true,line:"Nothing needs you yet."};
@@ -209,9 +261,93 @@ const mins=n=>n===1?"1 minute":`${n} minutes`;
 function paint(){
   const p=PALETTES[cfg.palette], r=document.documentElement.style;
   for(const k of ["deep","deep2","ondeep","softdeep","page","field","ink","soft","line","sun"]) r.setProperty("--"+k,p[k]);
-  document.querySelector("meta[name=theme-color]").content=p.sky[0][0];
+  }
+function show(id){for(const x of ["morning","main","ask"]) $(x).hidden=x!==id; document.body.classList.toggle("dark",id!=="main"); scrollTo(0,0)}
+
+/* ---------- The view ---------- */
+// Each palette is a place. p is how far the sunrise has got (0 to 1), b how deep the breath is (0 to 1), t is seconds.
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const css=(c,a=1)=>`rgba(${c.map(Math.round).join()},${a})`;
+const rand=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)}; // fixed scatter, so stars and rain stay put
+const skyAt=(k,p)=>{const s=PALETTES[k].sky,i=p<.5?0:1;return [0,1].map(j=>mix(rgb(s[i][j]),rgb(s[i+1][j]),(p-i*.5)*2))};
+const still=matchMedia("(prefers-reduced-motion:reduce)");
+const wave=(x,s)=>.5+.27*Math.sin(x*3.1+s)+.15*Math.sin(x*7.3+s*2.3)+.08*Math.sin(x*13.7+s*1.7);
+const peak=(x,s)=>{const f=(q,o)=>Math.abs(((x*q+s*o)%1+1)%1*2-1);return .58*f(1.3,.37)+.29*f(3.1,.61)+.13*f(7.7,.83)};
+// [shape, height, seed, haze]: farthest first; haze 1 is the horizon's color, 0 the foreground's
+const LAND={
+  coast:[[(x,s)=>Math.max(0,.3-x)**.7*wave(x*2,s)*2.4,.2,1.2,.52],[(x,s)=>Math.max(0,.17-x)**.6*wave(x*3,s)*2.6,.16,4,.3]],
+  meadow:[[wave,.3,2.2,.7],[wave,.23,5.1,.46],[wave,.13,.4,.2]],
+  dusk:[[peak,.52,1.1,.74],[peak,.36,2.6,.5],[peak,.17,4.3,.26]],
+  rain:[[wave,.3,3.4,.78],[wave,.18,.9,.56]]
+};
+function drawScene(g,w,H,k,p,b,t){
+  const P=PALETTES[k], [top,low]=skyAt(k,p), sun=rgb(P.sun), deep=rgb(P.deep), hy=H*.8, sx=w*.64;
+  const r=Math.min(w*.15,hy*.2,92), sy=hy*(k==="coast"?1.02:.84)-p*hy*(k==="coast"?.64:.48);
+  const fill=(c,path)=>{g.fillStyle=c;g.beginPath();path();g.fill()};
+  const disc=(R,c)=>fill(c,()=>g.arc(sx,sy,R,0,7));
+  let q=g.createLinearGradient(0,0,0,hy); q.addColorStop(0,css(top)); q.addColorStop(.55,css(mix(top,low,.55))); q.addColorStop(1,css(low));
+  g.fillStyle=q; g.fillRect(0,0,w,H);
+  const night=Math.max(0,1-p*2.6);
+  if(k!=="rain"&&night) for(let i=0;i<46;i++) fill(css(rgb(P.ondeep),night*(.25+.6*rand(i+90))*(.75+.25*Math.sin(t*.8+i))),()=>g.arc(rand(i)*w,rand(i+40)*hy*.6,.5+rand(i+70)*.8,0,7));
+  const glow=(R,a)=>{q=g.createRadialGradient(sx,sy,0,sx,sy,R);q.addColorStop(0,css(sun,a));q.addColorStop(1,css(sun,0));g.fillStyle=q;g.fillRect(0,0,w,H)};
+  glow(Math.max(w*.6,hy*.8),.5+.2*b); glow(r*(2.4+1.6*b),.4);
+  disc(r*(1.35+.85*b),css(sun,.24)); disc(r*(1.15+.42*b),css(sun,.32)); disc(r,css(mix(sun,[255,250,240],.12+.3*p)));
+  const n=Math.max(40,Math.ceil(w/5));
+  for(const [shape,h,seed,haze] of LAND[k]){
+    const y=i=>hy-hy*h*shape(i/n*Math.max(.8,w/hy*.75),seed), c=mix(deep,low,haze);
+    q=g.createLinearGradient(0,hy-hy*h,0,hy); q.addColorStop(0,css(c)); q.addColorStop(1,css(mix(c,low,k==="coast"?.1:.28))); // mist gathers at the foot
+    fill(q,()=>{g.moveTo(0,H);for(let i=0;i<=n;i++)g.lineTo(i/n*w,y(i));g.lineTo(w,H)});
+  }
+  g.lineCap="round";
+  if(k==="meadow"){
+    const edge=x=>hy+H*.05-H*.075*Math.sin(x/w*2.6+.35);
+    fill(css(deep),()=>{g.moveTo(0,H);for(let x=0;x<=w+8;x+=8)g.lineTo(x,edge(x));g.lineTo(w+8,H)});
+    g.strokeStyle=css(deep); g.lineWidth=Math.max(.8,H/330);
+    g.beginPath();
+    for(let i=0,m=Math.round(w/3.2);i<m;i++){
+      const x=(i+rand(i))/m*w, l=H*(.018+.05*rand(i+300)**2), lean=(rand(i+600)-.4)*l*.6+Math.sin(t*.9+x*.018)*l*.24;
+      g.moveTo(x,edge(x)+2); g.quadraticCurveTo(x,edge(x)-l*.6,x+lean,edge(x)-l);
+    }
+    g.stroke();
+  }else{
+    const z=H-hy, sea=mix(top,low,.35); q=g.createLinearGradient(0,hy,0,H); q.addColorStop(0,css(mix(sea,deep,.38))); q.addColorStop(.5,css(mix(sea,deep,.8))); q.addColorStop(1,css(deep));
+    g.fillStyle=q; g.fillRect(0,hy,w,z+1);
+    const light=k==="rain"?.5:.95; // the sun's path on the water widens with each breath
+    for(let i=0,m=13;i<m;i++){
+      const f=(i+.4)/m, y=hy+z*f**1.35, half=r*(.35+1.15*f)*(.75+.5*b)*(.6+.4*rand(i+20));
+      const x=sx+Math.sin(t*.7+i*1.9)*r*.16*(.3+f);
+      g.strokeStyle=css(mix(sun,[255,250,240],.2),light*(1-f)**1.1*(.45+.55*p)); g.lineWidth=Math.max(.8,z*.03*(.5+f));
+      g.beginPath(); g.moveTo(x-half,y); g.lineTo(x+half*.45,y); g.moveTo(x+half*.7,y); g.lineTo(x+half,y); g.stroke();
+    }
+    if(k==="rain"){
+      const wet=1-p*.75; g.lineWidth=Math.max(.6,H/520);
+      for(let i=0;i<9;i++){const a=(t*.35+rand(i+5))%1, x=rand(i+11)*w, y=hy+z*(.12+.6*rand(i+31));
+        g.strokeStyle=css(rgb(P.ondeep),.4*(1-a)*wet); g.beginPath(); g.ellipse(x,y,2+a*w*.05,.6+a*w*.011,0,0,7); g.stroke()}
+      g.strokeStyle=css(rgb(P.ondeep),.32*wet); g.beginPath();
+      for(let i=0;i<54;i++){const l=H*(.02+.03*rand(i+80)), y=((rand(i+200)+t*(.5+.25*rand(i+9)))%1)*(hy+l)-l, x=rand(i+140)*w; g.moveTo(x,y); g.lineTo(x-l*.12,y+l)}
+      g.stroke();
+    }
+  }
 }
-function show(id){for(const x of ["morning","main","ask"]) $(x).hidden=x!==id; scrollTo(0,0)}
+function postcard(k){const c=el("canvas"),g=c.getContext("2d");c.width=640;c.height=400;g.scale(2.5,2.5);drawScene(g,256,160,k,.58,.25,2);return c}
+let breath={from:0,to:0,at:0,secs:1}, dawn=0, drawn=0;
+function breathNow(){const x=Math.min(1,(performance.now()-breath.at)/1000/breath.secs);return breath.from+(breath.to-breath.from)*(.5-Math.cos(x*Math.PI)/2)}
+function breathe(to,secs){breath={from:breathNow(),to,at:performance.now(),secs}}
+function tint(p){document.querySelector("meta[name=theme-color]").content=css(skyAt(cfg.palette,p)[0])}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(now-drawn<(still.matches?1000:32)) return; // 30 frames a second is smooth enough and easier on the battery
+  let c,p,b=0;
+  if(!$("morning").hidden){c=$("sky");p=Math.min(1,Math.max(0,(Date.now()-run.start)/(run.end-run.start)));b=breathNow()}
+  else if(!$("main").hidden&&scrollY<$("hero").offsetHeight){c=$("heroSky");p=.62*(still.matches?1:1-(1-Math.min(1,Math.max(0,now-dawn)/3200))**3);tint(p)}
+  else return;
+  drawn=now; if(still.matches) b=0;
+  const w=c.clientWidth,h=c.clientHeight,s=Math.min(2,devicePixelRatio||1),W=Math.round(w*s),Q=Math.round(h*s);
+  if(!w||!h) return;
+  if(c.width!==W||c.height!==Q){c.width=W;c.height=Q}
+  const g=c.getContext("2d"); g.setTransform(s,0,0,s,0,0); drawScene(g,w,h,cfg.palette,p,b,still.matches?2:now/1000);
+}
 
 /* ---------- Morning ---------- */
 // Same rule as the shortcut: the day turns over at the chosen hour, not midnight.
@@ -241,30 +377,25 @@ function openMorning(t,preview=false){
   setMode(modes.length?modes[0][0]:"");
   clearInterval(tick); tick=setInterval(frame,1000); frame();
 }
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(" ")})`};
 function frame(){
   const now=Date.now(), p=Math.min(1,Math.max(0,(now-run.start)/(run.end-run.start)));
-  const s=PALETTES[cfg.palette].sky, i=p<.5?0:1, k=(p-i*.5)*2, r=document.documentElement.style;
-  r.setProperty("--sky1",mix(s[i][0],s[i+1][0],k)); r.setProperty("--sky2",mix(s[i][1],s[i+1][1],k));
-  $("sky").style.setProperty("--rise",(.12+p*.88).toFixed(4));
+  tint(p);
   const hi=cfg.name.trim()?`Good morning, ${cfg.name.trim()}`:"Good morning";
   if(p<1){
     $("mTitle").textContent=hi;
     const left=Math.ceil((run.end-now)/60000);
-    const clock=new Date(run.end).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+    const clock=new Date(run.end).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s/g,"\u00a0");
     const text=run.preview?"This preview runs for 30 seconds.":`${left<=1?"Less than a minute":mins(left)} left. Your apps open at ${clock}.`;
     if($("mSub").textContent!==text) $("mSub").textContent=text;
   }else if(!finished){
-    finished=true; clearInterval(tick); clearTimeout(breathTimer); $("halo").classList.remove("in");
+    finished=true; clearInterval(tick); clearTimeout(breathTimer); breathe(0,1);
     $("mTitle").textContent="The day is yours"; $("mSub").textContent="Your apps are open again.";
     $("mSettings").hidden=false;
     if(mode==="breathe") $("act").replaceChildren();
   }
 }
-const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 function setMode(m){
-  mode=m; clearTimeout(breathTimer); $("halo").classList.remove("in");
+  mode=m; clearTimeout(breathTimer); breathe(0,1);
   for(const b of $("switch").children) b.setAttribute("aria-pressed",b.dataset.mode===m);
   const a=$("act"); a.replaceChildren();
   if(m==="note"){
@@ -277,9 +408,9 @@ function setMode(m){
       l.append(c,el("span","",x));li.append(l);ul.append(li)});
     a.append(ul);
   }else if(m==="breathe"&&!finished){
-    const cue=el("p","cue"); a.append(cue);
+    const cue=el("p","cue"); a.append(cue,el("p","from","Let the sun set the pace."));
     const phases=[["Breathe in",cfg.bIn,true],["Hold",cfg.bHold,true],["Breathe out",cfg.bOut,false]].filter(x=>x[1]>0);
-    const step=i=>{const [w,s,on]=phases[i];cue.textContent=w;$("halo").style.setProperty("--breath",s+"s");$("halo").classList.toggle("in",on);breathTimer=setTimeout(step,s*1000,(i+1)%phases.length)};
+    const step=i=>{const [w,s,on]=phases[i];cue.textContent=w;breathe(on?1:0,s);breathTimer=setTimeout(step,s*1000,(i+1)%phases.length)};
     breathTimer=setTimeout(step,60,0);
   }
 }
@@ -287,15 +418,21 @@ $("mSettings").onclick=()=>{clearInterval(tick);clearTimeout(breathTimer);openMa
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&run&&!$("morning").hidden&&!finished) frame()});
 
 /* ---------- Settings ---------- */
-function openMain(tab="settings"){show("main");fill();setTab(tab)}
+function openMain(tab="settings"){show("main");fill();setTab(tab);dawn=performance.now()}
 function setTab(t){
   for(const b of document.querySelectorAll("[data-tab]")) b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
   for(const s of ["settings","setup","send"]) $(s).hidden=s!==t;
   if(t==="setup") steps();
+  const top=$("hero").offsetHeight+$("intro").offsetHeight; if(scrollY>top) scrollTo(0,top);
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 for(let h=1;h<12;h++) $("hour").add(new Option(hourName(h),h));
 const checks=["useBreathe","useList","useNote"], nums={minutes:[1,120],bIn:[2,12],bHold:[0,12],bOut:[2,16]};
+for(const k in nums){
+  const input=$(k), box=el("div","step"), name=document.querySelector(`label[for=${k}]`).textContent;
+  const button=(sign,by,word)=>{const b=el("button","",sign);b.setAttribute("aria-label",`${word}: ${name}`);b.onclick=()=>{input.value=+input.value+by;input.onchange({target:input})};return b};
+  input.replaceWith(box); box.append(button("−",-1,"Less"),input,button("+",1,"More"));
+}
 function fill(){
   paint(); $("lead").textContent=`Your chosen apps wait ${mins(cfg.minutes)} after you first reach for them each morning.`;
   $("name").value=cfg.name; $("hour").value=cfg.hour; $("list").value=cfg.list.join("\n"); $("line").value=cfg.line;
@@ -304,9 +441,7 @@ function fill(){
   $("breathOpts").hidden=!cfg.useBreathe; $("listOpts").hidden=!cfg.useList; $("noteOpts").hidden=!cfg.useNote;
   $("pals").replaceChildren(...Object.entries(PALETTES).map(([k,p])=>{
     const b=el("button"); b.setAttribute("aria-pressed",k===cfg.palette);
-    const s=el("span","sw"); s.style.background=`linear-gradient(${p.sky[1][0]},${p.sky[1][1]})`;
-    const sun=el("b"); sun.style.background=p.sun; const w=el("u"); w.style.background=p.deep; s.append(sun,w);
-    b.append(s,document.createTextNode(p.label)); b.onclick=()=>{cfg.palette=k;commit();fill();$("pals").querySelector("[aria-pressed=true]").focus()}; return b}));
+    b.append(postcard(k),document.createTextNode(p.label)); b.onclick=()=>{cfg.palette=k;commit();fill();dawn=performance.now();$("pals").querySelector("[aria-pressed=true]").focus()}; return b}));
 }
 function commit(){$("cfgMsg").textContent=save()?"Saved.":"Couldn't save. Turn off Private Browsing and try again."}
 $("name").oninput=e=>{cfg.name=e.target.value;commit()};
@@ -335,10 +470,12 @@ function steps(){
     [1,"Save File","Put it under Otherwise. Save the Formatted Date to the Shortcuts folder, turn off Ask Where to Save, turn on Overwrite If File Exists, and use this subpath:","","slow-morning.txt"],
     [1,"Open URLs","Put it right after Save File, still under Otherwise, with the same link:","",link]
   ];
-  $("steps").replaceChildren(...S.map(([d,name,text,small,cp])=>{
+  $("steps").replaceChildren(...S.flatMap(([d,name,text,small,cp],i)=>{
     const li=el("li",d?(d===2?"in2":"in"):""); li.append(el("b","",name),document.createElement("br"),document.createTextNode(text));
-    if(cp){const b=el("button","copy",cp);b.setAttribute("aria-label","Copy "+cp);b.onclick=async()=>{const ok=await copy(cp);b.textContent=ok?"Copied":"Press and hold to copy: "+cp;setTimeout(()=>b.textContent=cp,ok?1200:5000)};li.append(document.createElement("br"),b)}
-    if(small) li.append(el("small","",small)); return li}));
+    if(cp){const b=el("button","copy",cp);b.setAttribute("aria-label","Copy "+cp);b.onclick=async()=>{const ok=await copy(cp);b.textContent=ok?"Copied":"Press and hold to copy: "+cp;setTimeout(()=>b.textContent=cp,ok?1200:5000)};li.append(b)}
+    if(small) li.append(el("small","",small));
+    if(i!==9) return li;
+    const other=el("li","else"); other.append(el("b","","Otherwise"),el("small","","This came with the If in step 5.")); return [other,li]}));
 }
 
 /* ---------- Sharing ---------- */
@@ -354,8 +491,9 @@ $("shareNote").onclick=()=>{
   share(base+"#note="+encode({text,from:cfg.name.trim()}),"A note for your next slow morning",$("noteMsg"));
 };
 $("shareCfg").onclick=()=>share(base+"#cfg="+encode({...cfg,name:""}),"Slow Morning settings",$("cfgMsg"));
-function ask(title,text,yes,no,fn){
-  paint();show("ask");$("askTitle").textContent=title;$("askText").textContent=text;$("askYes").textContent=yes;$("askNo").textContent=no;
+const ENVELOPE=`<svg viewBox="0 0 310 210"><rect width="310" height="210" rx="18" fill="var(--page)"/><path d="M10 205 136 104a30 30 0 0 1 38 0l126 101" fill="none" stroke="var(--line)" stroke-width="2.5"/><path d="M4 8Q8 0 18 0H292q10 0 14 8L175 121a31 31 0 0 1-40 0Z" fill="var(--field)" stroke="var(--line)" stroke-width="2.5"/><circle cx="155" cy="120" r="31" fill="var(--sun)"/></svg>`;
+function ask(title,text,yes,no,fn,palette){
+  paint();show("ask");palette?$("askArt").replaceChildren(postcard(palette)):$("askArt").innerHTML=ENVELOPE;$("askTitle").textContent=title;$("askText").textContent=text;$("askYes").textContent=yes;$("askNo").textContent=no;
   $("askYes").onclick=fn;$("askNo").onclick=()=>openMain();
 }
 
@@ -376,7 +514,7 @@ function route(){
     }
     if(h.startsWith("cfg=")){
       const c=clean(decode(h.slice(4)));
-      return ask("Use these settings?",`They start the day at ${hourName(c.hour)} with a wait of ${mins(c.minutes)}, and replace the settings on this phone. Your name stays.`,"Use these settings","Keep mine",()=>{cfg={...c,name:cfg.name};save();openMain()});
+      return ask("Use these settings?",`They start the day at ${hourName(c.hour)} with a wait of ${mins(c.minutes)}, and replace the settings on this phone. Your name stays.`,"Use these settings","Keep mine",()=>{cfg={...c,name:cfg.name};save();openMain()},c.palette);
     }
   }catch{ openMain(); $("lead").textContent="That link is incomplete. Ask for it to be sent again."; return }
   const t=store.get("today",null);
@@ -384,7 +522,7 @@ function route(){
 }
 $("standalone").hidden=!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
 $("localWarn").hidden=location.protocol==="https:";
-addEventListener("hashchange",route); route();
+addEventListener("hashchange",route); route(); requestAnimationFrame(loop);
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
